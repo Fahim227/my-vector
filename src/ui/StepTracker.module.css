@@ -1,0 +1,54 @@
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 999px;
+  font: 500 13px/18px var(--font-sans);
+  color: var(--ink-muted);
+}
+.dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-sunken);
+  font-size: 12px;
+  font-weight: 600;
+}
+.cur {
+  background: var(--brand-tint);
+  color: var(--brand-strong);
+}
+.cur .dot,
+.done .dot {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.done {
+  color: var(--ink);
+}
+.compact {
+  display: none;
+  font: 500 13px/18px var(--font-sans);
+  color: var(--ink-muted);
+}
+/* bp: <640px, show only "Step n of N" */
+@media (max-width: 639.98px) {
+  .steps {
+    display: none;
+  }
+  .compact {
+    display: block;
+  }
+}

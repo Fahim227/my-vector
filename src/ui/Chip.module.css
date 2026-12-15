@@ -1,0 +1,22 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px var(--space-12);
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font: 500 13px/18px var(--font-sans);
+  cursor: pointer;
+}
+.chip:hover {
+  background: var(--brand-tint);
+}
+.on {
+  background: var(--brand-tint);
+  color: var(--brand-strong);
+  box-shadow: inset 0 0 0 1px var(--brand);
+  font-weight: 600;
+}

@@ -1,7 +1,9 @@
 import { cleanup } from "@testing-library/react";
-import { afterAll, afterEach, beforeAll } from "vitest";
+import { createElement } from "react";
+import { afterAll, afterEach, beforeAll, vi } from "vitest";
 import { FakeEventSource } from "./fakeEventSource";
 import { server } from "./msw/server";
+import { navigation } from "./navigation";
 
 (globalThis as unknown as { EventSource: unknown }).EventSource =
   FakeEventSource;
@@ -9,7 +11,7 @@ import { server } from "./msw/server";
   globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => {
   cleanup();
   server.resetHandlers();
@@ -17,3 +19,25 @@ afterEach(() => {
   window.sessionStorage.clear();
 });
 afterAll(() => server.close());
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: navigation.push,
+    replace: navigation.replace,
+    back: navigation.back,
+    prefetch: vi.fn(),
+    refresh: vi.fn(),
+  }),
+  usePathname: () => navigation.pathname,
+}));
+
+vi.mock("next/link", () => ({
+  default: ({
+    href,
+    children,
+    ...rest
+  }: {
+    href: string;
+    children: React.ReactNode;
+  }) => createElement("a", { href, ...rest }, children),
+}));

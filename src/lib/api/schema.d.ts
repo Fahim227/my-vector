@@ -1,5 +1,4 @@
 // TEMPORARY: hand-written from prototype mocks; replace with npm run api:types
-/* eslint-disable */
 export interface paths {
   "/v1/config": {
     get: operations["get_config"];

@@ -1,3 +1,3 @@
 export default function Home() {
-  return <main id="main">Flat to Vector</main>;
+  return <h1 className="h1">Flat to Vector</h1>;
 }

@@ -1,0 +1,54 @@
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface-sunken: #eceae5;
+  --ink: #1a1917;
+  --ink-muted: #6b675f;
+  --ink-faint: #a8a49c;
+  --hairline: #e4e1da;
+  --border-dashed: #bdbdbd;
+  --brand: #2ec4a5;
+  --brand-strong: #0e7a64;
+  --brand-tint: #ddf4ee;
+  --on-brand: #0b1512;
+  --amber: #f4a829;
+  --on-amber: #1a1917;
+  --navy: #002a71;
+  --income: #1a7a43;
+  --warning: #f4a829;
+  --danger: #c4441f;
+  --danger-tint: #fdf2ee;
+  --toast: #1c1c1e;
+  --on-toast: #f5f4f0;
+  --font-display: var(--font-dm-serif), Georgia, "Times New Roman", serif;
+  --font-sans:
+    var(--font-dm-sans), -apple-system, system-ui, "Segoe UI", sans-serif;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-bubble: 18px;
+  --radius-2xl: 22px;
+  --radius-pill: 999px;
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.05);
+  --shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.3);
+
+  /* app additions: literals from the prototype */
+  --warning-tint: #fff6e5;
+  --warning-line: #f4d79a;
+  --warning-text: #8a5a00;
+  --danger-line: #f2c3b3;
+  --brand-line: #b9e8dc;
+  --paper: #ffffff;
+}

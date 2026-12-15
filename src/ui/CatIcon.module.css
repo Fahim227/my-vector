@@ -1,0 +1,18 @@
+.cat {
+  position: relative;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--cat);
+  isolation: isolate;
+}
+.cat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--cat);
+  opacity: 0.15;
+  z-index: -1;
+}
