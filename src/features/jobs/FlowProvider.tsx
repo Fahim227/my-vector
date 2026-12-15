@@ -42,6 +42,8 @@ interface FlowState {
   localPreview: { uploadId: string; objectUrl: string } | null;
   origins: Record<string, JobOrigin>;
   uploadIntent: UploadIntent | null;
+  /** RateLimit-Remaining from the last sketch-jobs response, when known. */
+  remainingToday: number | null;
 }
 
 interface FlowApi extends FlowState {
@@ -49,6 +51,7 @@ interface FlowApi extends FlowState {
   setLocalPreview: (p: FlowState["localPreview"]) => void;
   recordOrigin: (jobId: string, o: JobOrigin) => void;
   setUploadIntent: (i: UploadIntent | null) => void;
+  setRemainingToday: (n: number | null) => void;
   reset: () => void;
 }
 
@@ -57,6 +60,7 @@ const INITIAL: FlowState = {
   localPreview: null,
   origins: {},
   uploadIntent: null,
+  remainingToday: null,
 };
 
 const Ctx = createContext<FlowApi | null>(null);
@@ -87,6 +91,11 @@ export function FlowProvider({ children }: { children: ReactNode }) {
       setState((s) => ({ ...s, uploadIntent })),
     [],
   );
+  const setRemainingToday = useCallback(
+    (remainingToday: number | null) =>
+      setState((s) => ({ ...s, remainingToday })),
+    [],
+  );
   const reset = useCallback(() => {
     if (previewRef.current) URL.revokeObjectURL(previewRef.current);
     previewRef.current = null;
@@ -100,9 +109,18 @@ export function FlowProvider({ children }: { children: ReactNode }) {
       setLocalPreview,
       recordOrigin,
       setUploadIntent,
+      setRemainingToday,
       reset,
     }),
-    [state, setMode, setLocalPreview, recordOrigin, setUploadIntent, reset],
+    [
+      state,
+      setMode,
+      setLocalPreview,
+      recordOrigin,
+      setUploadIntent,
+      setRemainingToday,
+      reset,
+    ],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -29,3 +29,4 @@ export { ProgressHeader } from "./ProgressHeader";
 export { ScanPreview } from "./ScanPreview";
 export { useJobEvents } from "./useJobEvents";
 export { useCancelJob } from "./useCancelJob";
+export { useUpload } from "./useUpload";

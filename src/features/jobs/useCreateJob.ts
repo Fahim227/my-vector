@@ -15,6 +15,8 @@ interface Options<B> {
   onCreated: (job: Job, body: B, rateLimit: RateLimitInfo) => void;
   /** A 404 on create (the upload or option expired). Without it a banner is shown. */
   onNotFound?: () => void;
+  /** Overrides the banner action "Use a flat sketch instead". */
+  switchToFlat?: () => void;
 }
 
 /**
@@ -70,8 +72,12 @@ export function useCreateJob<B>(options: Options<B>) {
         cur.banner.show(e, {
           retry: () => void startRef.current(body, { reuseKey: true }),
           switchToFlat: () => {
-            cur.flow.setMode("flat_sketch");
-            if (cur.pathname !== "/") cur.router.push("/");
+            if (cur.options.switchToFlat) {
+              cur.options.switchToFlat();
+            } else {
+              cur.flow.setMode("flat_sketch");
+              if (cur.pathname !== "/") cur.router.push("/");
+            }
             cur.banner.dismiss();
           },
         });

@@ -10,21 +10,27 @@ import {
   readLastUpload,
   useBanner,
   useFlow,
+  useUpload,
   writeLastUpload,
 } from "@/features/jobs";
+import { SketchOptionsForm, useCreateSketchJob } from "@/features/sketches";
 import {
   VectorOptionsForm,
   useCreateVectorJob,
   vectorOptionsBody,
 } from "@/features/vectors";
 import { isApiProblem, type ApiProblem } from "@/lib/api/problem";
-import type { DeclaredKind, Upload, VectorOptions } from "@/lib/api/types";
+import type {
+  DeclaredKind,
+  SketchStyle,
+  Upload,
+  VectorOptions,
+} from "@/lib/api/types";
 import { DropZone } from "./DropZone";
 import { FileCard } from "./FileCard";
 import { HowItWorks } from "./HowItWorks";
 import { ModePicker } from "./ModePicker";
 import { useCreateUpload } from "./useCreateUpload";
-import { useUpload } from "./useUpload";
 import { UPLOAD_MESSAGES, validateFile } from "./validateFile";
 import styles from "./UploadScreen.module.css";
 
@@ -55,6 +61,8 @@ export function UploadScreen() {
   const [chosen, setChosen] = useState<ChosenFile | null>(null);
   const [upload, setUpload] = useState<Upload | null>(null);
   const [inlineError, setInlineError] = useState<string | null>(null);
+  const [garment, setGarment] = useState<string | null>(null);
+  const [styleChoice, setStyleChoice] = useState<SketchStyle[] | null>(null);
   const [vopts, setVopts] = useState<VectorOptions | null>(null);
   const [optionsOpen, setOptionsOpen] = useState(
     () => flow.uploadIntent?.optionsOpen ?? false,
@@ -87,19 +95,25 @@ export function UploadScreen() {
     [banner.show],
   );
   const uploader = useCreateUpload({ onError: handleError });
+  const onUploadExpired = () => {
+    // The upload expired: forget it and show the empty drop zone.
+    clearLastUpload();
+    setChosen(null);
+    setUpload(null);
+    flow.setUploadIntent(null);
+    setInlineError("This upload has expired. Choose your image again.");
+  };
+  const createSketch = useCreateSketchJob({
+    onCreated: (job) => router.push(`/sketches/${job.id}`),
+    onNotFound: onUploadExpired,
+    switchToFlat: () => onMode("flat_sketch"),
+  });
   const createVector = useCreateVectorJob({
     onCreated: (job) => {
       flow.setUploadIntent(null);
       router.push(`/vectors/${job.id}`);
     },
-    onNotFound: () => {
-      // The upload expired: forget it and show the empty drop zone.
-      clearLastUpload();
-      setChosen(null);
-      setUpload(null);
-      flow.setUploadIntent(null);
-      setInlineError("This upload has expired. Choose your image again.");
-    },
+    onNotFound: onUploadExpired,
   });
 
   // Restore the last upload only when the user came through "other options" / "Try again".
@@ -221,6 +235,23 @@ export function UploadScreen() {
     !createVector.isPending &&
     banner.primaryBlockedUntil === null &&
     options.formats.length > 0;
+  const sketchCfg = config.data.sketch_jobs;
+  const garmentValue = garment ?? sketchCfg.default_garment_type;
+  const stylesValue = styleChoice ?? sketchCfg.default_styles;
+  const canGenerate =
+    !!currentUpload &&
+    !uploader.isUploading &&
+    !createSketch.isPending &&
+    banner.primaryBlockedUntil === null &&
+    stylesValue.length > 0;
+  const onGenerate = () => {
+    if (!currentUpload) return;
+    void createSketch.start({
+      upload_id: currentUpload.id,
+      garment_type: garmentValue,
+      styles: stylesValue,
+    });
+  };
   const onConvert = () => {
     if (!currentUpload) return;
     void createVector.start({
@@ -310,7 +341,30 @@ export function UploadScreen() {
               </Button>
             </div>
           </>
-        ) : null}
+        ) : (
+          <>
+            <SketchOptionsForm
+              garmentTypes={sketchCfg.garment_types}
+              styles={sketchCfg.styles}
+              garment={garmentValue}
+              selected={stylesValue}
+              onGarment={setGarment}
+              onStyles={setStyleChoice}
+            />
+            <div className={`sec ${styles.cta}`}>
+              <Button
+                variant="primary"
+                block
+                icon="auto_awesome"
+                busy={createSketch.isPending}
+                disabled={!canGenerate}
+                onClick={onGenerate}
+              >
+                Generate flat sketches
+              </Button>
+            </div>
+          </>
+        )}
       </Card>
       <Card as="aside" roomy className={styles.side}>
         <HowItWorks mode={mode} />
