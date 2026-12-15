@@ -11,6 +11,21 @@ describe("idempotency", () => {
     expect(newIdempotencyKey()).toMatch(/^[0-9a-f-]{36}$/);
   });
 
+  it("falls back to getRandomValues when randomUUID is missing (insecure context)", () => {
+    vi.stubGlobal("crypto", {
+      getRandomValues: crypto.getRandomValues.bind(crypto),
+    });
+    try {
+      const key = newIdempotencyKey();
+      expect(key).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+      );
+      expect(newIdempotencyKey()).not.toBe(key);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("runs once on success with the given key", async () => {
     const run = vi.fn().mockResolvedValue("ok");
     await expect(withIdempotencyRetry(run, "k1")).resolves.toBe("ok");
