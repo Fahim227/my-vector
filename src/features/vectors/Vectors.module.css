@@ -1,0 +1,132 @@
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+/* bp: >=1024px, preview left and downloads + layers right */
+@media (min-width: 1024px) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+.side {
+  display: grid;
+  gap: 16px;
+}
+.preview {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 12px 4px 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+.facts b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.stack {
+  display: grid;
+  gap: 12px;
+}
+.cardTitle {
+  font: 600 16px/22px var(--font-sans);
+  margin: 0;
+}
+.dlgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.layers {
+  display: grid;
+}
+.layers .cardTitle {
+  margin-bottom: 4px;
+}
+.layer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--hairline);
+}
+.cardTitle + .layer {
+  border-top: 0;
+}
+.layerName {
+  flex: 1;
+  font: 600 13px/18px var(--font-sans);
+}
+.layerCount {
+  font: 600 14px/18px var(--font-sans);
+}
+.layerCount small {
+  font-weight: 400;
+  color: var(--ink-muted);
+  margin-left: 4px;
+}
+.head {
+  margin-bottom: 20px;
+}
+.stage {
+  max-width: 760px;
+  margin: 8px auto 0;
+  display: grid;
+  gap: 18px;
+}
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.checklist li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 4px;
+  font: 500 13px/18px var(--font-sans);
+  color: var(--ink-muted);
+}
+.checklist li.done {
+  color: var(--ink);
+}
+.checklist li.cur {
+  color: var(--brand-strong);
+  font-weight: 600;
+}
+.checklist :global(.bud-icon) {
+  font-size: 18px;
+}
+.cancelRow {
+  display: flex;
+  justify-content: flex-end;
+}
+/* bp: <640px, sticky full-width Cancel row */
+@media (max-width: 639.98px) {
+  .cancelRow {
+    position: sticky;
+    bottom: 0;
+    padding: 12px 0;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0),
+      var(--paper) 35%
+    );
+    z-index: 5;
+  }
+  .cancelRow > * {
+    width: 100%;
+  }
+}

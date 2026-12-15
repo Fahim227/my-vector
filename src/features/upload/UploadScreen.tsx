@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Card, Icon } from "@/ui";
+import { useRouter } from "next/navigation";
+import { Button, Card, Disclosure, Icon } from "@/ui";
 import { useConfig } from "@/features/config";
 import {
   GlobalBanner,
@@ -11,8 +12,13 @@ import {
   useFlow,
   writeLastUpload,
 } from "@/features/jobs";
+import {
+  VectorOptionsForm,
+  useCreateVectorJob,
+  vectorOptionsBody,
+} from "@/features/vectors";
 import { isApiProblem, type ApiProblem } from "@/lib/api/problem";
-import type { DeclaredKind, Upload } from "@/lib/api/types";
+import type { DeclaredKind, Upload, VectorOptions } from "@/lib/api/types";
 import { DropZone } from "./DropZone";
 import { FileCard } from "./FileCard";
 import { HowItWorks } from "./HowItWorks";
@@ -43,11 +49,16 @@ function readImageSize(
 
 export function UploadScreen() {
   const config = useConfig();
+  const router = useRouter();
   const flow = useFlow();
   const banner = useBanner();
   const [chosen, setChosen] = useState<ChosenFile | null>(null);
   const [upload, setUpload] = useState<Upload | null>(null);
   const [inlineError, setInlineError] = useState<string | null>(null);
+  const [vopts, setVopts] = useState<VectorOptions | null>(null);
+  const [optionsOpen, setOptionsOpen] = useState(
+    () => flow.uploadIntent?.optionsOpen ?? false,
+  );
   const replaceInput = useRef<HTMLInputElement>(null);
   const lastKind = useRef<DeclaredKind>("flat_sketch");
 
@@ -76,6 +87,20 @@ export function UploadScreen() {
     [banner.show],
   );
   const uploader = useCreateUpload({ onError: handleError });
+  const createVector = useCreateVectorJob({
+    onCreated: (job) => {
+      flow.setUploadIntent(null);
+      router.push(`/vectors/${job.id}`);
+    },
+    onNotFound: () => {
+      // The upload expired: forget it and show the empty drop zone.
+      clearLastUpload();
+      setChosen(null);
+      setUpload(null);
+      flow.setUploadIntent(null);
+      setInlineError("This upload has expired. Choose your image again.");
+    },
+  });
 
   // Restore the last upload only when the user came through "other options" / "Try again".
   const restoreId = flow.uploadIntent?.restore
@@ -188,6 +213,22 @@ export function UploadScreen() {
         }
       : null;
 
+  const defaults = config.data.vector_options;
+  const options = vopts ?? defaults.defaults;
+  const canGo =
+    !!currentUpload &&
+    !uploader.isUploading &&
+    !createVector.isPending &&
+    banner.primaryBlockedUntil === null &&
+    options.formats.length > 0;
+  const onConvert = () => {
+    if (!currentUpload) return;
+    void createVector.start({
+      source: { type: "upload", upload_id: currentUpload.id },
+      options: vectorOptionsBody(defaults.defaults, options, defaults.formats),
+    });
+  };
+
   return (
     <div className={styles.cols}>
       <Card as="section" roomy>
@@ -234,6 +275,41 @@ export function UploadScreen() {
             <Icon name="error" />
             <span>{inlineError}</span>
           </div>
+        ) : null}
+        {!photo ? (
+          <>
+            <Disclosure
+              className="sec"
+              open={optionsOpen}
+              onToggle={setOptionsOpen}
+              summary={
+                <>
+                  Options
+                  <span className="small muted" style={{ fontWeight: 400 }}>
+                    · defaults work for most sketches
+                  </span>
+                </>
+              }
+            >
+              <VectorOptionsForm
+                formats={defaults.formats}
+                value={options}
+                onChange={setVopts}
+              />
+            </Disclosure>
+            <div className={`sec ${styles.cta}`}>
+              <Button
+                variant="primary"
+                block
+                icon="polyline"
+                busy={createVector.isPending}
+                disabled={!canGo}
+                onClick={onConvert}
+              >
+                Convert to vector
+              </Button>
+            </div>
+          </>
         ) : null}
       </Card>
       <Card as="aside" roomy className={styles.side}>

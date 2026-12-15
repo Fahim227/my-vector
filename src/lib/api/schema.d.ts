@@ -130,8 +130,14 @@ export interface components {
   };
 }
 
-type JsonOk<T> = { headers: { [name: string]: unknown }; content: { "application/json": T } };
-type ProblemResponse = { headers: { [name: string]: unknown }; content: { "application/problem+json": components["schemas"]["Problem"] } };
+type JsonOk<T> = {
+  headers: { [name: string]: unknown };
+  content: { "application/json": T };
+};
+type ProblemResponse = {
+  headers: { [name: string]: unknown };
+  content: { "application/problem+json": components["schemas"]["Problem"] };
+};
 
 export interface operations {
   get_config: {
@@ -142,38 +148,98 @@ export interface operations {
   create_upload: {
     parameters: { query?: never; header?: never; path?: never; cookie?: never };
     requestBody: {
-      content: { "multipart/form-data": { file: string; declared_kind: components["schemas"]["DeclaredKind"] } };
+      content: {
+        "multipart/form-data": {
+          file: string;
+          declared_kind: components["schemas"]["DeclaredKind"];
+        };
+      };
     };
-    responses: { 201: JsonOk<components["schemas"]["Upload"]>; default: ProblemResponse };
+    responses: {
+      201: JsonOk<components["schemas"]["Upload"]>;
+      default: ProblemResponse;
+    };
   };
   get_upload: {
-    parameters: { query?: never; header?: never; path: { upload_id: string }; cookie?: never };
+    parameters: {
+      query?: never;
+      header?: never;
+      path: { upload_id: string };
+      cookie?: never;
+    };
     requestBody?: never;
-    responses: { 200: JsonOk<components["schemas"]["Upload"]>; default: ProblemResponse };
+    responses: {
+      200: JsonOk<components["schemas"]["Upload"]>;
+      default: ProblemResponse;
+    };
   };
   create_sketch_job: {
-    parameters: { query?: never; header?: { "Idempotency-Key"?: string }; path?: never; cookie?: never };
-    requestBody: { content: { "application/json": components["schemas"]["SketchJobCreate"] } };
-    responses: { 202: JsonOk<components["schemas"]["Job"]>; default: ProblemResponse };
+    parameters: {
+      query?: never;
+      header?: { "Idempotency-Key"?: string };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: { "application/json": components["schemas"]["SketchJobCreate"] };
+    };
+    responses: {
+      202: JsonOk<components["schemas"]["Job"]>;
+      default: ProblemResponse;
+    };
   };
   create_vector_job: {
-    parameters: { query?: never; header?: { "Idempotency-Key"?: string }; path?: never; cookie?: never };
-    requestBody: { content: { "application/json": components["schemas"]["VectorJobCreate"] } };
-    responses: { 202: JsonOk<components["schemas"]["Job"]>; default: ProblemResponse };
+    parameters: {
+      query?: never;
+      header?: { "Idempotency-Key"?: string };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: { "application/json": components["schemas"]["VectorJobCreate"] };
+    };
+    responses: {
+      202: JsonOk<components["schemas"]["Job"]>;
+      default: ProblemResponse;
+    };
   };
   get_job: {
-    parameters: { query?: never; header?: never; path: { job_id: string }; cookie?: never };
+    parameters: {
+      query?: never;
+      header?: never;
+      path: { job_id: string };
+      cookie?: never;
+    };
     requestBody?: never;
-    responses: { 200: JsonOk<components["schemas"]["Job"]>; default: ProblemResponse };
+    responses: {
+      200: JsonOk<components["schemas"]["Job"]>;
+      default: ProblemResponse;
+    };
   };
   cancel_job: {
-    parameters: { query?: never; header?: never; path: { job_id: string }; cookie?: never };
+    parameters: {
+      query?: never;
+      header?: never;
+      path: { job_id: string };
+      cookie?: never;
+    };
     requestBody?: never;
-    responses: { 202: JsonOk<components["schemas"]["Job"]>; default: ProblemResponse };
+    responses: {
+      202: JsonOk<components["schemas"]["Job"]>;
+      default: ProblemResponse;
+    };
   };
   get_sketch_option: {
-    parameters: { query?: never; header?: never; path: { option_id: string }; cookie?: never };
+    parameters: {
+      query?: never;
+      header?: never;
+      path: { option_id: string };
+      cookie?: never;
+    };
     requestBody?: never;
-    responses: { 200: JsonOk<components["schemas"]["SketchOption"]>; default: ProblemResponse };
+    responses: {
+      200: JsonOk<components["schemas"]["SketchOption"]>;
+      default: ProblemResponse;
+    };
   };
 }
