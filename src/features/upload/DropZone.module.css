@@ -1,0 +1,26 @@
+.drop {
+  width: 100%;
+  min-height: 260px;
+  border: 2px dashed var(--border-dashed);
+  border-radius: var(--radius-2xl);
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink);
+  padding: 24px;
+}
+.over {
+  border-color: var(--brand);
+  background: var(--brand-tint);
+}
+.inner {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.title {
+  font: 600 16px/22px var(--font-sans);
+}

@@ -64,6 +64,26 @@ export const RL_VECTOR = {
   "ratelimit-remaining": "29",
 };
 
+/**
+ * Reads a multipart upload body by hand. jsdom's File is not undici's File, so
+ * `request.formData()` throws when the body comes from a jsdom XHR.
+ */
+export async function readUploadForm(
+  request: Request,
+): Promise<{ filename: string | null; declared_kind: string | null }> {
+  const text = await request.text();
+  const part = (name: string) =>
+    new RegExp(
+      `name="${name}"(?:; filename="([^"]*)")?\\r\\n(?:[^\\r\\n]+\\r\\n)*\\r\\n([\\s\\S]*?)\\r\\n--`,
+    ).exec(text);
+  const file = part("file");
+  const kind = part("declared_kind");
+  return {
+    filename: file ? (file[1] ?? "") : null,
+    declared_kind: kind ? (kind[2] ?? null) : null,
+  };
+}
+
 const idempotency = new Map<
   string,
   { kind: string; body: string; jobId: string }
@@ -83,10 +103,8 @@ export const handlers: RequestHandler[] = [
   http.get(`${API}/v1/config`, () => HttpResponse.json(config)),
 
   http.post(`${API}/v1/uploads`, async ({ request }) => {
-    const form = await request.formData();
-    const file = form.get("file");
-    const kind = form.get("declared_kind");
-    if (!(file instanceof Blob)) {
+    const { filename, declared_kind: kind } = await readUploadForm(request);
+    if (filename === null) {
       return problemResponse("validation_error", RL_UPLOAD, {
         errors: [
           { loc: ["body", "file"], msg: "Field required", type: "missing" },

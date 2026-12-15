@@ -1,0 +1,44 @@
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+/* bp: >=1024px, form left and How it works right */
+@media (min-width: 1024px) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+.side {
+  display: grid;
+  gap: 16px;
+}
+.err {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  color: var(--danger);
+  font: 500 13px/18px var(--font-sans);
+  margin-top: 10px;
+}
+.cta {
+  padding-top: 4px;
+}
+/* bp: <640px, sticky full-width CTA */
+@media (max-width: 639.98px) {
+  .cta {
+    position: sticky;
+    bottom: 0;
+    padding: 12px 0;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0),
+      var(--paper) 35%
+    );
+    z-index: 5;
+  }
+}
+.restoreNote {
+  margin-top: 10px;
+}

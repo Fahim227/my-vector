@@ -7,6 +7,8 @@ export default defineConfig({
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
   test: {
     environment: "jsdom",
+    // Same origin as the mocked API so jsdom's XHR does no CORS preflight.
+    environmentOptions: { jsdom: { url: "http://api.test/" } },
     setupFiles: ["src/test/setup.ts"],
     include: ["src/**/__tests__/**/*.test.{ts,tsx}"],
     env: {

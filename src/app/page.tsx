@@ -1,5 +1,5 @@
-import { ConfigSummary } from "@/features/config";
+import { UploadScreen } from "@/features/upload";
 
 export default function Home() {
-  return <ConfigSummary />;
+  return <UploadScreen />;
 }
