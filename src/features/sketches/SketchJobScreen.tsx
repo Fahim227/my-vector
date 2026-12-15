@@ -13,6 +13,7 @@ import {
   ScanPreview,
   inferSketchTotal,
   readLastUpload,
+  useBanner,
   useCancelJob,
   useFlow,
   useJob,
@@ -44,6 +45,7 @@ const REFOCUS_REFETCH_MS = 10 * 60 * 1000;
 export function SketchJobScreen({ jobId }: { jobId: string }) {
   const router = useRouter();
   const flow = useFlow();
+  const banner = useBanner();
   const queryClient = useQueryClient();
   const config = useConfig();
   const [expiredOnCreate, setExpiredOnCreate] = useState(false);
@@ -220,7 +222,11 @@ export function SketchJobScreen({ jobId }: { jobId: string }) {
       selectedId={selectedId}
       onSelect={setSelectedId}
       remainingToday={createSketch.remainingToday}
-      busy={createVector.isPending || createSketch.isPending}
+      busy={
+        createVector.isPending ||
+        createSketch.isPending ||
+        banner.primaryBlockedUntil !== null
+      }
       onRegenerate={regenerate}
       onConvert={convert}
       onRefreshImage={async (id) => {
