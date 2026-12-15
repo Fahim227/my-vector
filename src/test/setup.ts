@@ -2,6 +2,7 @@ import { cleanup } from "@testing-library/react";
 import { createElement } from "react";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
 import { FakeEventSource } from "./fakeEventSource";
+import { resetMockState } from "./msw/handlers";
 import { server } from "./msw/server";
 import { navigation } from "./navigation";
 
@@ -15,6 +16,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => {
   cleanup();
   server.resetHandlers();
+  resetMockState();
   FakeEventSource.reset();
   window.sessionStorage.clear();
 });

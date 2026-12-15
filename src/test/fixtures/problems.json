@@ -1,0 +1,105 @@
+{
+  "invalid_image": {
+    "type": "https://flat2vector.app/errors/invalid_image",
+    "title": "Invalid image",
+    "status": 400,
+    "code": "invalid_image",
+    "detail": "Each side must be between 256 and 8000 px; this image is 180 × 140 px.",
+    "request_id": "req_Fx9a2KpQ7mZ1vB3nT5wLcD"
+  },
+  "file_too_large": {
+    "type": "https://flat2vector.app/errors/file_too_large",
+    "title": "File too large",
+    "status": 413,
+    "code": "file_too_large",
+    "detail": "The file is larger than 20 MB.",
+    "request_id": "req_Fx9a2KpQ7mZ1vB3nT5wLcD"
+  },
+  "unsupported_media_type": {
+    "type": "https://flat2vector.app/errors/unsupported_media_type",
+    "title": "Unsupported media type",
+    "status": 415,
+    "code": "unsupported_media_type",
+    "detail": "Only JPG and PNG images are accepted.",
+    "request_id": "req_Fx9a2KpQ7mZ1vB3nT5wLcD"
+  },
+  "validation_error": {
+    "type": "https://flat2vector.app/errors/validation_error",
+    "title": "Validation error",
+    "status": 422,
+    "code": "validation_error",
+    "detail": "The request is not valid.",
+    "request_id": "req_Fx9a2KpQ7mZ1vB3nT5wLcD",
+    "errors": [
+      {
+        "loc": ["body", "source"],
+        "msg": "Field required",
+        "type": "missing"
+      }
+    ]
+  },
+  "not_found": {
+    "type": "https://flat2vector.app/errors/not_found",
+    "title": "Not found",
+    "status": 404,
+    "code": "not_found",
+    "detail": "Job not found",
+    "request_id": "req_Fx9a2KpQ7mZ1vB3nT5wLcD"
+  },
+  "invalid_state": {
+    "type": "https://flat2vector.app/errors/invalid_state",
+    "title": "Invalid state",
+    "status": 409,
+    "code": "invalid_state",
+    "detail": "Only a queued or running job can be canceled.",
+    "request_id": "req_Fx9a2KpQ7mZ1vB3nT5wLcD"
+  },
+  "idempotency_conflict": {
+    "type": "https://flat2vector.app/errors/idempotency_conflict",
+    "title": "Idempotency key reused",
+    "status": 409,
+    "code": "idempotency_conflict",
+    "detail": "This Idempotency-Key was already used with a different request.",
+    "request_id": "req_Fx9a2KpQ7mZ1vB3nT5wLcD"
+  },
+  "rate_limited": {
+    "type": "https://flat2vector.app/errors/rate_limited",
+    "title": "Too many sketch requests",
+    "status": 429,
+    "code": "rate_limited",
+    "detail": "You can generate 5 sketch sets a day. Try again in 3 h 12 min.",
+    "request_id": "req_Fx9a2KpQ7mZ1vB3nT5wLcD"
+  },
+  "ai_budget_exhausted": {
+    "type": "https://flat2vector.app/errors/ai_budget_exhausted",
+    "title": "AI budget used up",
+    "status": 503,
+    "code": "ai_budget_exhausted",
+    "detail": "Today's AI budget is used up. Try again in 17 h 24 min, after 00:00 UTC.",
+    "request_id": "req_Fx9a2KpQ7mZ1vB3nT5wLcD"
+  },
+  "ai_disabled": {
+    "type": "https://flat2vector.app/errors/ai_disabled",
+    "title": "AI sketches unavailable",
+    "status": 503,
+    "code": "ai_disabled",
+    "detail": "AI sketch generation is turned off on this server.",
+    "request_id": "req_Fx9a2KpQ7mZ1vB3nT5wLcD"
+  },
+  "service_unavailable": {
+    "type": "https://flat2vector.app/errors/service_unavailable",
+    "title": "Service unavailable",
+    "status": 503,
+    "code": "service_unavailable",
+    "detail": "The service is busy.",
+    "request_id": "req_Fx9a2KpQ7mZ1vB3nT5wLcD"
+  },
+  "internal_error": {
+    "type": "https://flat2vector.app/errors/internal_error",
+    "title": "Internal error",
+    "status": 500,
+    "code": "internal_error",
+    "detail": "Something went wrong.",
+    "request_id": "req_Fx9a2KpQ7mZ1vB3nT5wLcD"
+  }
+}

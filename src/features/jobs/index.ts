@@ -9,3 +9,16 @@ export {
 } from "./FlowProvider";
 export { readLastUpload, writeLastUpload, clearLastUpload } from "./lastUpload";
 export { problemToBanner, type BannerContext } from "./problemMessages";
+export {
+  VECTOR_STAGES,
+  stageCopy,
+  stageLabel,
+  sketchStylesReady,
+  inferSketchTotal,
+} from "./stageLabels";
+export {
+  JOB_ERRORS,
+  jobErrorCopy,
+  JOB_ERROR_ACTION_LABELS,
+  type JobErrorAction,
+} from "./jobErrors";

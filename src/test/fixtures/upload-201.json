@@ -1,0 +1,14 @@
+{
+  "id": "upl_5kT0q9Xw2LmN8aRb3VcYdE",
+  "filename": "pant.jpeg",
+  "content_type": "image/jpeg",
+  "size_bytes": 182340,
+  "width": 1600,
+  "height": 1200,
+  "declared_kind": "flat_sketch",
+  "detected_kind": "flat_sketch",
+  "kind_confidence": 0.97,
+  "suggested_flow": "vector",
+  "preview_url": "https://storage.example.r2.dev/flat2vector/uploads/upl_5kT0q9Xw2LmN8aRb3VcYdE/preview.webp?X-Amz-Expires=900&X-Amz-Signature=abc123",
+  "expires_at": "2099-01-02T10:00:00Z"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "job_sketch0000000000000001",
+  "events_url": "/v1/jobs/job_sketch0000000000000001/events",
+  "created_at": "2026-12-15T10:00:00Z",
+  "finished_at": "2026-12-15T10:00:20Z",
+  "result": null,
+  "error": {
+    "code": "ai_unavailable",
+    "detail": "The AI service was unavailable for every style, even after retries."
+  },
+  "type": "sketch",
+  "status": "failed",
+  "stage": "generating",
+  "progress": 36
+}

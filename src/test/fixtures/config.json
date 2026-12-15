@@ -1,0 +1,18 @@
+{
+  "vector_options": {
+    "defaults": {
+      "detect_stitching": true,
+      "separate_hardware": true,
+      "keep_line_weights": false,
+      "formats": ["svg", "pdf", "eps", "png", "zip"]
+    },
+    "formats": ["svg", "pdf", "eps", "png", "zip"]
+  },
+  "sketch_jobs": {
+    "enabled": true,
+    "styles": ["technical", "clean", "bold"],
+    "default_styles": ["technical", "clean", "bold"],
+    "garment_types": ["auto", "polo", "t_shirt", "shirt", "trousers", "jacket"],
+    "default_garment_type": "auto"
+  }
+}

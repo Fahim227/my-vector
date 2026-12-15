@@ -1,0 +1,50 @@
+{
+  "id": "job_vector0000000000000001",
+  "events_url": "/v1/jobs/job_vector0000000000000001/events",
+  "created_at": "2026-12-15T10:00:00Z",
+  "finished_at": "2026-12-15T10:00:30Z",
+  "result": {
+    "files": {
+      "svg": "/v1/jobs/job_vector0000000000000001/files/svg",
+      "pdf": "/v1/jobs/job_vector0000000000000001/files/pdf",
+      "eps": "/v1/jobs/job_vector0000000000000001/files/eps",
+      "png": "/v1/jobs/job_vector0000000000000001/files/png",
+      "zip": "/v1/jobs/job_vector0000000000000001/files/zip"
+    },
+    "garments": 2,
+    "layers": [
+      {
+        "name": "Outer lines",
+        "paths": 2
+      },
+      {
+        "name": "Outlines",
+        "paths": 18
+      },
+      {
+        "name": "Seams",
+        "paths": 64
+      },
+      {
+        "name": "Fine lines",
+        "paths": 31
+      },
+      {
+        "name": "Stitching",
+        "paths": 42
+      },
+      {
+        "name": "Buttons",
+        "paths": 4
+      }
+    ],
+    "accuracy": {
+      "line_f1": 0.994
+    }
+  },
+  "error": null,
+  "type": "vector",
+  "status": "succeeded",
+  "stage": "done",
+  "progress": 100
+}
