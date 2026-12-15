@@ -27,3 +27,5 @@ export { useCreateJob } from "./useCreateJob";
 export { CanceledView, ExpiredView, FailedView } from "./EndStates";
 export { ProgressHeader } from "./ProgressHeader";
 export { ScanPreview } from "./ScanPreview";
+export { useJobEvents } from "./useJobEvents";
+export { useCancelJob } from "./useCancelJob";

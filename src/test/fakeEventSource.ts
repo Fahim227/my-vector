@@ -37,6 +37,10 @@ export class FakeEventSource {
     );
   }
 
+  listenerTypes(): string[] {
+    return [...this.listeners.keys()];
+  }
+
   close() {
     this.readyState = 2;
   }

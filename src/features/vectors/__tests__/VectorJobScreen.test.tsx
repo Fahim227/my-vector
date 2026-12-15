@@ -1,8 +1,9 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { VectorJobScreen } from "@/features/vectors";
+import { FakeEventSource } from "@/test/fakeEventSource";
 import {
   API,
   fixtures,
@@ -54,6 +55,8 @@ describe("VectorJobScreen", () => {
       }),
     );
     render();
+    await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1));
+    FakeEventSource.instances[0]!.fail(2);
     expect(
       (await screen.findAllByText("Waiting for a free worker…")).length,
     ).toBeGreaterThan(0);
@@ -228,5 +231,121 @@ describe("VectorJobScreen", () => {
       screen.queryByRole("link", { name: /SVG for Illustrator/ }),
     ).toBeNull();
     expect(screen.getByRole("link", { name: "PDF" })).toBeTruthy();
+  });
+
+  describe("live progress and cancel", () => {
+    it("shows live stage progress from SSE events", async () => {
+      jobRoute(fixtures.vectorRunning);
+      render();
+      await screen.findByRole("heading", { name: "Converting to vector" });
+      await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1));
+      act(() =>
+        FakeEventSource.instances[0]!.emit("progress", {
+          seq: 4,
+          type: "progress",
+          status: "running",
+          stage: "writing",
+          progress: 85,
+          message: null,
+          job_url: `/v1/jobs/${ID}`,
+        }),
+      );
+      expect(
+        screen
+          .getByRole("progressbar", { name: "Conversion progress" })
+          .getAttribute("aria-valuenow"),
+      ).toBe("85");
+      expect(
+        screen.getAllByText("Writing the layered SVG").length,
+      ).toBeGreaterThan(1);
+      expect(screen.queryByText(/checking every 2 s/)).toBeNull();
+    });
+
+    it("cancel leads to the Canceled view", async () => {
+      jobRoute(fixtures.vectorRunning);
+      render();
+      server.use(
+        http.post(`${API}/v1/jobs/:id/cancel`, () =>
+          HttpResponse.json(fixtures.jobCanceled, { status: 202 }),
+        ),
+      );
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Cancel" }),
+      );
+      expect(
+        await screen.findByRole("heading", { name: "Conversion canceled" }),
+      ).toBeTruthy();
+    });
+
+    it("a 409 on cancel refetches and shows the real end state", async () => {
+      let gets = 0;
+      server.use(
+        http.get(`${API}/v1/jobs/:id`, () => {
+          gets++;
+          return jobJson(
+            gets === 1 ? fixtures.vectorRunning : fixtures.vectorSucceeded,
+          );
+        }),
+        http.post(`${API}/v1/jobs/:id/cancel`, () =>
+          problemResponse("invalid_state"),
+        ),
+      );
+      render();
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Cancel" }),
+      );
+      expect(
+        await screen.findByRole("heading", { name: "Your vector is ready" }),
+      ).toBeTruthy();
+      expect(screen.queryByRole("alert")).toBeNull();
+    });
+
+    it("ignores double clicks while a cancel is pending", async () => {
+      jobRoute(fixtures.vectorRunning);
+      let posts = 0;
+      server.use(
+        http.post(`${API}/v1/jobs/:id/cancel`, async () => {
+          posts++;
+          await new Promise((r) => setTimeout(r, 100));
+          return HttpResponse.json(fixtures.jobCanceled, { status: 202 });
+        }),
+      );
+      render();
+      const btn = await screen.findByRole("button", { name: "Cancel" });
+      await userEvent.dblClick(btn);
+      await screen.findByRole("heading", { name: "Conversion canceled" });
+      expect(posts).toBe(1);
+    });
+
+    it("keeps the Canceled view when a late terminal event arrives", async () => {
+      jobRoute(fixtures.vectorRunning);
+      render();
+      server.use(
+        http.post(`${API}/v1/jobs/:id/cancel`, () =>
+          HttpResponse.json(fixtures.jobCanceled, { status: 202 }),
+        ),
+      );
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Cancel" }),
+      );
+      await screen.findByRole("heading", { name: "Conversion canceled" });
+      server.use(
+        http.get(`${API}/v1/jobs/:id`, () => jobJson(fixtures.jobCanceled)),
+      );
+      act(() =>
+        FakeEventSource.instances[0]!.emit("canceled", {
+          seq: 9,
+          type: "canceled",
+          status: "canceled",
+          stage: "ink",
+          progress: 5,
+          message: null,
+          job_url: `/v1/jobs/${ID}`,
+        }),
+      );
+      expect(
+        screen.getByRole("heading", { name: "Conversion canceled" }),
+      ).toBeTruthy();
+    });
   });
 });

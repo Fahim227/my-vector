@@ -10,8 +10,10 @@ import {
   GlobalBanner,
   ScanPreview,
   readLastUpload,
+  useCancelJob,
   useFlow,
   useJob,
+  useJobEvents,
   type JobErrorAction,
 } from "@/features/jobs";
 import { isApiProblem } from "@/lib/api/problem";
@@ -30,7 +32,11 @@ export function VectorJobScreen({ jobId }: { jobId: string }) {
   const router = useRouter();
   const flow = useFlow();
   const [expiredOnCreate, setExpiredOnCreate] = useState(false);
-  const jobQuery = useJob(jobId, { pollMs: 2000 });
+  const events = useJobEvents(jobId);
+  const jobQuery = useJob(jobId, {
+    pollMs: events.mode === "polling" ? 2000 : false,
+  });
+  const cancel = useCancelJob(jobId);
   const create = useCreateVectorJob({
     onCreated: (j) => {
       flow.setUploadIntent(null);
@@ -135,7 +141,13 @@ export function VectorJobScreen({ jobId }: { jobId: string }) {
         </div>
         <GlobalBanner />
         <ScanPreview src={sourceImage} alt="Image being vectorised" />
-        <ConvertProgress job={job} event={null} polling />
+        <ConvertProgress
+          job={job}
+          event={events.event}
+          polling={events.mode === "polling"}
+          onCancel={() => void cancel.cancel()}
+          cancelPending={cancel.isPending}
+        />
       </Card>
     );
   }

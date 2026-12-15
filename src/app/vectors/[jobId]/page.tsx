@@ -6,5 +6,5 @@ export default async function VectorJobPage({
   params: Promise<{ jobId: string }>;
 }) {
   const { jobId } = await params;
-  return <VectorJobScreen jobId={jobId} />;
+  return <VectorJobScreen key={jobId} jobId={jobId} />;
 }
