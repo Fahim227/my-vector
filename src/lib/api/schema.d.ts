@@ -104,7 +104,12 @@ export interface components {
         | components["schemas"]["SketchResult"]
         | components["schemas"]["VectorResult"]
         | null;
-      error: { code: string; detail: string | null } | null;
+      error: {
+        code: string;
+        detail: string | null;
+        /** The step the job was in when it failed; null if it failed before any stage was saved. */
+        stage: string | null;
+      } | null;
     };
     VectorSource:
       | { type: "upload"; upload_id: string }

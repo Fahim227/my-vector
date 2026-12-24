@@ -58,7 +58,7 @@ export function FailedView({
         kind === "sketch" ? "We couldn't draw sketches" : "Conversion failed"
       }
       text={copy.message}
-      details={`job ${job.id}\nerror.code: ${job.error?.code ?? ""}\nerror.detail: ${job.error?.detail ?? ""}`}
+      details={`job ${job.id}\nerror.code: ${job.error?.code ?? ""}\nerror.detail: ${job.error?.detail ?? ""}\nerror.stage: ${job.error?.stage ?? ""}`}
     >
       {copy.actions.map((a) => {
         const meta = JOB_ERROR_ACTION_LABELS[a];

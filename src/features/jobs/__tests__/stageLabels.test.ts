@@ -14,12 +14,15 @@ const running = (stage: string | null) => ({
 describe("stageLabel", () => {
   it.each([
     ["preparing", "Preparing your image"],
+    ["loading_source", "Loading your image"],
+    ["starting_vectorizer", "Starting the vectoriser"],
     ["ink", "Finding the ink"],
     ["centre_lines", "Tracing centre lines"],
     ["stitching", "Measuring weights, stitching and details"],
     ["curves", "Fitting smooth curves"],
     ["writing", "Writing the layered SVG"],
     ["exporting", "Making PDF, EPS, PNG and ZIP"],
+    ["saving_files", "Saving your files"],
     ["done", "Done"],
   ])("maps %s", (stage, label) => {
     expect(stageLabel(running(stage), null)).toBe(label);

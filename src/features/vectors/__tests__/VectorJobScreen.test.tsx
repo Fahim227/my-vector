@@ -126,6 +126,16 @@ describe("VectorJobScreen", () => {
       "Your image expired before we could start.",
       ["Start over"],
     ],
+    [
+      "storage_unavailable",
+      "We couldn't reach file storage. This is usually temporary.",
+      ["Try again"],
+    ],
+    [
+      "vectorizer_unavailable",
+      "The converter isn't available on the server right now. This isn't a problem with your image.",
+      ["Try again"],
+    ],
     ["worker_lost", "Something went wrong while processing.", ["Try again"]],
     ["worker_timeout", "Something went wrong while processing.", ["Try again"]],
     ["internal_error", "Something went wrong while processing.", ["Try again"]],
@@ -135,7 +145,7 @@ describe("VectorJobScreen", () => {
     async (code, message, actions) => {
       jobRoute({
         ...fixtures.vectorFailed,
-        error: { code, detail: "boom detail" },
+        error: { code, detail: "boom detail", stage: "curves" },
       });
       render();
       expect(
@@ -145,9 +155,9 @@ describe("VectorJobScreen", () => {
       for (const a of actions)
         expect(screen.getByRole("button", { name: a })).toBeTruthy();
       expect(screen.getAllByRole("button")).toHaveLength(actions.length);
-      expect(
-        screen.getByText(/error\.detail: boom detail/).textContent,
-      ).toContain(`job ${ID}`);
+      const details = screen.getByText(/error\.detail: boom detail/);
+      expect(details.textContent).toContain(`job ${ID}`);
+      expect(details.textContent).toContain("error.stage: curves");
     },
   );
 
@@ -162,7 +172,7 @@ describe("VectorJobScreen", () => {
     );
     jobRoute({
       ...fixtures.vectorFailed,
-      error: { code: "export_failed", detail: null },
+      error: { code: "export_failed", detail: null, stage: "exporting" },
     });
     let body: unknown;
     server.use(

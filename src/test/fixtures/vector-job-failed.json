@@ -6,7 +6,8 @@
   "result": null,
   "error": {
     "code": "vectorize_failed",
-    "detail": "The vectoriser exited with an error."
+    "detail": "The vectoriser exited with an error.",
+    "stage": "curves"
   },
   "type": "vector",
   "status": "failed",

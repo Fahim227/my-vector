@@ -335,7 +335,10 @@ describe("SketchJobScreen: end states", () => {
     ],
     ["worker_lost", "Something went wrong while processing.", ["Try again"]],
   ])("shows copy and actions for %s", async (code, message, actions) => {
-    jobRoute({ ...fixtures.sketchFailed, error: { code, detail: "d" } });
+    jobRoute({
+      ...fixtures.sketchFailed,
+      error: { code, detail: "d", stage: "generating" },
+    });
     render();
     expect(
       await screen.findByRole("heading", { name: "We couldn't draw sketches" }),
