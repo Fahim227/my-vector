@@ -37,7 +37,7 @@ describe("VectorJobScreen", () => {
     );
     expect(
       screen.getByAltText("Vector preview, front and back").getAttribute("src"),
-    ).toBe(`http://api.test/v1/jobs/${ID}/files/png`);
+    ).toBe(`http://api.test/v1/jobs/${ID}/files/svg`);
   });
 
   it("shows queued, then progress, then the result by polling", async () => {
@@ -221,7 +221,7 @@ describe("VectorJobScreen", () => {
     expect(screen.queryByText(/Line accuracy/)).toBeNull();
     expect(screen.getAllByRole("link")).toHaveLength(2);
     expect(screen.getByRole("link", { name: "All (.zip)" })).toBeTruthy();
-    // no png: the SVG is the preview
+    // no png: the SVG is still the preview
     expect(
       screen.getByAltText("Vector preview, front and back").getAttribute("src"),
     ).toContain("/files/svg");
@@ -232,7 +232,10 @@ describe("VectorJobScreen", () => {
       ...fixtures.vectorSucceeded,
       result: {
         ...fixtures.vectorSucceeded.result,
-        files: { pdf: `/v1/jobs/${ID}/files/pdf` },
+        files: {
+          pdf: `/v1/jobs/${ID}/files/pdf`,
+          png: `/v1/jobs/${ID}/files/png`,
+        },
       },
     });
     render();
@@ -241,6 +244,10 @@ describe("VectorJobScreen", () => {
       screen.queryByRole("link", { name: /SVG for Illustrator/ }),
     ).toBeNull();
     expect(screen.getByRole("link", { name: "PDF" })).toBeTruthy();
+    // no svg: the PNG is the preview
+    expect(
+      screen.getByAltText("Vector preview, front and back").getAttribute("src"),
+    ).toBe(`http://api.test/v1/jobs/${ID}/files/png`);
   });
 
   describe("live progress and cancel", () => {
