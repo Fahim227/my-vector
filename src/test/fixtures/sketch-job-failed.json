@@ -6,7 +6,8 @@
   "result": null,
   "error": {
     "code": "ai_unavailable",
-    "detail": "The AI service was unavailable for every style, even after retries."
+    "detail": "The AI service was unavailable for every style, even after retries.",
+    "stage": "generating"
   },
   "type": "sketch",
   "status": "failed",

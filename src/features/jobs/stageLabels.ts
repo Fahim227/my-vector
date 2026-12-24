@@ -2,22 +2,28 @@ import type { Job } from "@/lib/api/types";
 
 export const VECTOR_STAGES = [
   "preparing",
+  "loading_source",
+  "starting_vectorizer",
   "ink",
   "centre_lines",
   "stitching",
   "curves",
   "writing",
   "exporting",
+  "saving_files",
 ] as const;
 
 const STAGE_COPY: Record<string, string> = {
   preparing: "Preparing your image",
+  loading_source: "Loading your image",
+  starting_vectorizer: "Starting the vectoriser",
   ink: "Finding the ink",
   centre_lines: "Tracing centre lines",
   stitching: "Measuring weights, stitching and details",
   curves: "Fitting smooth curves",
   writing: "Writing the layered SVG",
   exporting: "Making PDF, EPS, PNG and ZIP",
+  saving_files: "Saving your files",
   generating: "Drawing flat sketches",
   done: "Done",
 };

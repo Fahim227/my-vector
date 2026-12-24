@@ -42,6 +42,15 @@ export const JOB_ERRORS: Record<string, JobErrorCopy> = {
       "This image took too long to trace. Try a smaller or simpler image.",
     actions: ["tryAnotherImage"],
   },
+  storage_unavailable: {
+    message: "We couldn't reach file storage. This is usually temporary.",
+    actions: ["retry"],
+  },
+  vectorizer_unavailable: {
+    message:
+      "The converter isn't available on the server right now. This isn't a problem with your image.",
+    actions: ["retry"],
+  },
   export_failed: FILES,
   unsupported_format: FILES,
   ai_refused: {
