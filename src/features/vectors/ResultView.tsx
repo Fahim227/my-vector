@@ -27,7 +27,7 @@ export function ResultView({
   onNewImage: () => void;
 }) {
   const { result } = job;
-  const previewPath = result.files.png ?? result.files.svg;
+  const previewPath = result.files.svg ?? result.files.png;
   const fromSketch =
     origin?.kind === "vector" && origin.source.type === "sketch_option";
   const expiresAt = new Date(
