@@ -15,6 +15,9 @@ export interface paths {
   "/v1/vector-jobs": {
     post: operations["create_vector_job"];
   };
+  "/v1/jobs": {
+    get: operations["list_jobs"];
+  };
   "/v1/jobs/{job_id}": {
     get: operations["get_job"];
   };
@@ -111,6 +114,35 @@ export interface components {
         stage: string | null;
       } | null;
     };
+    JobListItem: {
+      id: string;
+      url: string;
+      events_url: string;
+      type: "sketch" | "vector";
+      status: components["schemas"]["JobStatus"];
+      stage: string | null;
+      progress: number;
+      created_at: string;
+      started_at: string | null;
+      finished_at: string | null;
+      expires_at: string;
+      source: {
+        type: "upload" | "sketch_option";
+        upload_id: string;
+        sketch_option_id: string | null;
+      };
+      files: { [key in components["schemas"]["Format"]]?: string } | null;
+      sketch_options: number | null;
+      error: {
+        code: string;
+        detail: string | null;
+        stage: string | null;
+      } | null;
+    };
+    JobList: {
+      items: components["schemas"]["JobListItem"][];
+      next_cursor: string | null;
+    };
     VectorSource:
       | { type: "upload"; upload_id: string }
       | { type: "sketch_option"; sketch_option_id: string };
@@ -181,7 +213,7 @@ export interface operations {
   create_sketch_job: {
     parameters: {
       query?: never;
-      header?: { "Idempotency-Key"?: string };
+      header?: { "Idempotency-Key"?: string; "X-Client-Id"?: string };
       path?: never;
       cookie?: never;
     };
@@ -196,7 +228,7 @@ export interface operations {
   create_vector_job: {
     parameters: {
       query?: never;
-      header?: { "Idempotency-Key"?: string };
+      header?: { "Idempotency-Key"?: string; "X-Client-Id"?: string };
       path?: never;
       cookie?: never;
     };
@@ -205,6 +237,26 @@ export interface operations {
     };
     responses: {
       202: JsonOk<components["schemas"]["Job"]>;
+      default: ProblemResponse;
+    };
+  };
+  list_jobs: {
+    parameters: {
+      query?: {
+        status?: components["schemas"]["JobStatus"][];
+        type?: "sketch" | "vector";
+        created_after?: string;
+        created_before?: string;
+        limit?: number;
+        cursor?: string;
+      };
+      header: { "X-Client-Id": string };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: JsonOk<components["schemas"]["JobList"]>;
       default: ProblemResponse;
     };
   };

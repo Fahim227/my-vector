@@ -15,9 +15,25 @@ export type SketchOption = S["SketchOption"];
 export type SketchResult = S["SketchResult"];
 export type VectorResult = S["VectorResult"];
 export type Job = S["Job"];
+export type JobListItem = S["JobListItem"];
+export type JobList = S["JobList"];
+export type JobType = JobListItem["type"];
 export type VectorSource = S["VectorSource"];
 export type SketchJobCreate = S["SketchJobCreate"];
 export type VectorJobCreate = S["VectorJobCreate"];
+
+export interface ListJobsParams {
+  status?: JobStatus[];
+  type?: JobType;
+  /** ISO 8601 with offset, inclusive. */
+  createdAfter?: string;
+  /** ISO 8601 with offset, exclusive. */
+  createdBefore?: string;
+  /** 1 to 100; the API default is 20. */
+  limit?: number;
+  /** `next_cursor` of the previous page; send the same filters with it. */
+  cursor?: string;
+}
 
 export type JobEventType = "progress" | "completed" | "failed" | "canceled";
 export interface JobEvent {

@@ -1,10 +1,13 @@
 import createClient from "openapi-fetch";
 import type { paths } from "./schema";
+import { getClientId } from "./clientId";
 import { ApiProblem, toApiProblem } from "./problem";
 import type {
   Config,
   DeclaredKind,
   Job,
+  JobList,
+  ListJobsParams,
   SketchJobCreate,
   SketchOption,
   Upload,
@@ -109,7 +112,11 @@ export function createSketchJob(
   return call<Job>(id, () =>
     client.POST("/v1/sketch-jobs", {
       body,
-      headers: { "X-Request-Id": id, "Idempotency-Key": idempotencyKey },
+      headers: {
+        "X-Request-Id": id,
+        "Idempotency-Key": idempotencyKey,
+        "X-Client-Id": getClientId(),
+      },
     }),
   );
 }
@@ -122,9 +129,35 @@ export function createVectorJob(
   return call<Job>(id, () =>
     client.POST("/v1/vector-jobs", {
       body,
-      headers: { "X-Request-Id": id, "Idempotency-Key": idempotencyKey },
+      headers: {
+        "X-Request-Id": id,
+        "Idempotency-Key": idempotencyKey,
+        "X-Client-Id": getClientId(),
+      },
     }),
   );
+}
+
+/** Jobs started by this browser in the last 24 hours, newest first. */
+export async function listJobs(params: ListJobsParams = {}): Promise<JobList> {
+  const id = newRequestId();
+  const r = await call<JobList>(id, () =>
+    client.GET("/v1/jobs", {
+      params: {
+        query: {
+          status: params.status,
+          type: params.type,
+          created_after: params.createdAfter,
+          created_before: params.createdBefore,
+          limit: params.limit,
+          cursor: params.cursor,
+        },
+        header: { "X-Client-Id": getClientId() },
+      },
+      headers: { "X-Request-Id": id },
+    }),
+  );
+  return r.data;
 }
 
 export async function getJob(jobId: string): Promise<Job> {

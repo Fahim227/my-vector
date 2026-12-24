@@ -7,6 +7,14 @@
     "detail": "Each side must be between 256 and 8000 px; this image is 180 × 140 px.",
     "request_id": "req_Fx9a2KpQ7mZ1vB3nT5wLcD"
   },
+  "invalid_cursor": {
+    "type": "https://flat2vector.app/errors/invalid_cursor",
+    "title": "Invalid cursor",
+    "status": 400,
+    "code": "invalid_cursor",
+    "detail": "The cursor is not valid. Start again without it.",
+    "request_id": "req_FZV5RTYzbTcJ2WNZXd5t0j"
+  },
   "file_too_large": {
     "type": "https://flat2vector.app/errors/file_too_large",
     "title": "File too large",

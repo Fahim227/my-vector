@@ -1,5 +1,6 @@
 export type ProblemCode =
   | "invalid_image"
+  | "invalid_cursor"
   | "file_too_large"
   | "unsupported_media_type"
   | "validation_error"
@@ -15,6 +16,7 @@ export type ProblemCode =
 
 const KNOWN_CODES: readonly string[] = [
   "invalid_image",
+  "invalid_cursor",
   "file_too_large",
   "unsupported_media_type",
   "validation_error",

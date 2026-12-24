@@ -19,6 +19,7 @@ afterEach(() => {
   resetMockState();
   FakeEventSource.reset();
   window.sessionStorage.clear();
+  window.localStorage.clear();
 });
 afterAll(() => server.close());
 

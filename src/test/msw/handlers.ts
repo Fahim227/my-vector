@@ -13,6 +13,7 @@ import vectorRunning from "../fixtures/vector-job-running.json";
 import vectorSucceeded from "../fixtures/vector-job-succeeded.json";
 import vectorFailed from "../fixtures/vector-job-failed.json";
 import jobCanceled from "../fixtures/job-canceled.json";
+import jobList from "../fixtures/job-list.json";
 import problems from "../fixtures/problems.json";
 
 export const API = "http://api.test";
@@ -32,6 +33,7 @@ export const fixtures = {
   vectorSucceeded,
   vectorFailed,
   jobCanceled,
+  jobList,
   problems,
 };
 
@@ -215,6 +217,23 @@ export const handlers: RequestHandler[] = [
       headers: { location: `/v1/jobs/${vectorQueued.id}`, ...RL_VECTOR },
     });
   }),
+
+  http.get(`${API}/v1/jobs`, ({ request }) =>
+    /^[A-Za-z0-9_-]{22,64}$/.test(request.headers.get("x-client-id") ?? "")
+      ? HttpResponse.json(
+          { items: [], next_cursor: null },
+          { headers: RL_READ },
+        )
+      : problemResponse("validation_error", RL_READ, {
+          errors: [
+            {
+              loc: ["header", "X-Client-Id"],
+              msg: "Field required",
+              type: "missing",
+            },
+          ],
+        }),
+  ),
 
   http.get(`${API}/v1/jobs/:id`, ({ params }) => {
     const body = jobs[String(params.id)];
