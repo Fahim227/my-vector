@@ -37,3 +37,18 @@
   gap: 8px;
   align-items: center;
 }
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-pill);
+  font: 600 14px/20px var(--font-sans);
+  color: var(--ink);
+  text-decoration: none;
+}
+.link:hover,
+.link[aria-current="page"] {
+  background: var(--brand-tint);
+  color: var(--brand-strong);
+}

@@ -2,7 +2,15 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
-const features = ["config", "upload", "sketches", "vectors", "jobs", "history"];
+const features = [
+  "config",
+  "upload",
+  "sketches",
+  "vectors",
+  "jobs",
+  "history",
+  "admin",
+];
 
 // A feature may import another feature only through its barrel (`@/features/<x>`).
 const featureBoundaries = features.map((feature) => ({

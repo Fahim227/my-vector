@@ -17,4 +17,25 @@ describe("AppHeader", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByRole("button", { name: /Start over/ })).toBeTruthy();
   });
+
+  it("links to My Vectors on every page and never to the admin page", () => {
+    for (const pathname of ["/", "/vectors/job_1", "/my-vectors"]) {
+      const { container, unmount } = renderWithProviders(<AppHeader />, {
+        pathname,
+      });
+      const link = screen.getByRole("link", { name: "My Vectors" });
+      expect(link.getAttribute("href")).toBe("/my-vectors");
+      expect(link.getAttribute("aria-current")).toBe(
+        pathname === "/my-vectors" ? "page" : null,
+      );
+      expect(container.innerHTML).not.toContain("admin");
+      unmount();
+    }
+  });
+
+  it("shows no conversion steps outside the conversion flow", () => {
+    renderWithProviders(<AppHeader />, { pathname: "/my-vectors" });
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    expect(screen.queryByRole("button", { name: /Start over/ })).toBeNull();
+  });
 });

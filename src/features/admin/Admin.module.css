@@ -1,0 +1,31 @@
+.screen {
+  max-width: 800px;
+  margin: 0 auto;
+  display: grid;
+  gap: var(--space-20);
+}
+.lead {
+  margin: 0;
+}
+.section {
+  display: grid;
+  gap: var(--space-14);
+  min-width: 0;
+}
+.heading {
+  margin: 0;
+  font: 600 16px/22px var(--font-sans);
+}
+.note {
+  margin: 0;
+}
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-dashed);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 16px/22px var(--font-sans);
+}

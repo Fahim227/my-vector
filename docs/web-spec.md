@@ -363,6 +363,6 @@ These come from the API Reference at `b8` and affect the web app; each needs a d
 - [ ] **CORS request headers.** The API Reference lists allowed methods and exposed headers but not allowed request headers. Confirm the preflight accepts `Idempotency-Key` and `X-Request-Id` from the web origin; if not, add them to the API's CORS config.
 - [ ] **The sketch prompt is a draft.** The backend's `technical_flat_v1.txt` is not your own technical-flat prompt yet, and all sketch examples came from the fake generator. Replace it and set `GEMINI_API_KEY` before judging flow A's quality.
 - [ ] **No outer-line fill option.** The vectoriser has no switch for it, so the web app doesn't offer the "White-filled outer line" toggle that the earlier prototype showed.
-- [ ] **No job history.** There is no endpoint that lists a visitor's jobs. The app only remembers the last upload in `sessionStorage`; anything else is reached by its URL. Decide whether that's enough for launch.
+- [x] **Job history.** `/my-vectors` ("My Vectors" in the header) lists the vector conversions of this browser from the last 24 hours. See [`api-jobs-history.md`](api-jobs-history.md).
 - [ ] **Cancel of a running sketch job keeps the AI budget charged.** The UI warns about it; confirm the wording.
 - [ ] **Remaining rate-limit info.** Only `RateLimit-Limit` and `RateLimit-Remaining` are sent (no reset time), so "n left today" can be shown but not when it resets, except after a `429`.

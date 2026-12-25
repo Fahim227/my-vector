@@ -8,12 +8,13 @@ import type { Job } from "@/lib/api/types";
 import { useFlow } from "./FlowProvider";
 import styles from "./AppHeader.module.css";
 
-type Route = { name: "home" } | { name: "sketches" | "vectors"; id: string };
+type Route =
+  { name: "home" | "other" } | { name: "sketches" | "vectors"; id: string };
 
 function parseRoute(pathname: string): Route {
   const m = pathname.match(/^\/(sketches|vectors)\/([^/]+)/);
   if (m) return { name: m[1] as "sketches" | "vectors", id: m[2] ?? "" };
-  return { name: "home" };
+  return { name: pathname === "/" ? "home" : "other" };
 }
 
 export function AppHeader() {
@@ -21,7 +22,7 @@ export function AppHeader() {
   const router = useRouter();
   const flow = useFlow();
   const route = parseRoute(pathname);
-  const jobId = route.name === "home" ? "" : route.id;
+  const jobId = "id" in route ? route.id : "";
   // Reactive read of the job cache (no fetch).
   const job = useQuery<Job>({
     queryKey: ["job", jobId],
@@ -58,9 +59,20 @@ export function AppHeader() {
             <Badge tone="amber">Prototype / dev</Badge>
           ) : null}
         </Link>
-        <StepTracker steps={steps} current={current} allDone={allDone} />
+        {route.name !== "other" ? (
+          <StepTracker steps={steps} current={current} allDone={allDone} />
+        ) : null}
         <div className={styles.tools}>
-          {route.name !== "home" ? (
+          <nav aria-label="Main">
+            <Link
+              href="/my-vectors"
+              className={styles.link}
+              aria-current={pathname === "/my-vectors" ? "page" : undefined}
+            >
+              My Vectors
+            </Link>
+          </nav>
+          {jobId ? (
             <Button
               variant="secondary"
               size="sm"
