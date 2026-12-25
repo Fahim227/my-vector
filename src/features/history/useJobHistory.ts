@@ -8,23 +8,50 @@ import {
   type InfiniteData,
   type QueryKey,
 } from "@tanstack/react-query";
-import { listJobs } from "@/lib/api/client";
+import { listAdminJobs, listJobs } from "@/lib/api/client";
 import type { ApiProblem } from "@/lib/api/problem";
-import type { JobList, JobStatus, JobType } from "@/lib/api/types";
+import type {
+  JobList,
+  JobStatus,
+  JobType,
+  ListJobsParams,
+} from "@/lib/api/types";
 
 export type HistoryStatus = "succeeded" | "failed" | "canceled";
 
 const POLL_MS = 5000;
 const ACTIVE: JobStatus[] = ["queued", "running"];
 const FINISHED: HistoryStatus[] = ["succeeded", "failed", "canceled"];
-const HISTORY_KEY = ["jobs", "history"];
+
+/**
+ * With an admin key the lists cover every job on the server, otherwise this
+ * browser's. Query keys hold only the scope, never the key itself, and admin
+ * results are dropped from the cache as soon as the list is closed.
+ */
+function source(adminKey: string | undefined) {
+  return adminKey === undefined
+    ? { scope: "mine", list: listJobs, cache: {} }
+    : {
+        scope: "all",
+        list: (p: ListJobsParams) => listAdminJobs(adminKey, p),
+        cache: { gcTime: 0 },
+      };
+}
 
 /** Queued and running jobs, polled only while there are any. */
-export function useActiveJobs(type?: JobType) {
+export function useActiveJobs({
+  type,
+  adminKey,
+}: {
+  type?: JobType;
+  adminKey?: string;
+}) {
   const queryClient = useQueryClient();
+  const { scope, list, cache } = source(adminKey);
   const query = useQuery<JobList, ApiProblem>({
-    queryKey: ["jobs", "active", type ?? "all"],
-    queryFn: () => listJobs({ status: ACTIVE, type, limit: 100 }),
+    ...cache,
+    queryKey: ["jobs", scope, "active", type ?? "all"],
+    queryFn: () => list({ status: ACTIVE, type, limit: 100 }),
     refetchInterval: ({ state }) => {
       if (!state.data?.items.length) return false;
       const err = state.error;
@@ -44,8 +71,10 @@ export function useActiveJobs(type?: JobType) {
     const prev = previous.current;
     previous.current = { type, ids };
     if (prev && prev.type === type && prev.ids.some((id) => !ids.includes(id)))
-      void queryClient.invalidateQueries({ queryKey: HISTORY_KEY });
-  }, [data, type, queryClient]);
+      void queryClient.invalidateQueries({
+        queryKey: ["jobs", scope, "history"],
+      });
+  }, [data, type, scope, queryClient]);
 
   return query;
 }
@@ -54,11 +83,14 @@ export function useActiveJobs(type?: JobType) {
 export function useJobHistory({
   status,
   type,
+  adminKey,
 }: {
   status?: HistoryStatus;
   type?: JobType;
+  adminKey?: string;
 }) {
   const queryClient = useQueryClient();
+  const { scope, list, cache } = source(adminKey);
   const statusKey = status ?? "all";
   const typeKey = type ?? "all";
   const query = useInfiniteQuery<
@@ -68,9 +100,10 @@ export function useJobHistory({
     QueryKey,
     string | null
   >({
-    queryKey: [...HISTORY_KEY, { status: statusKey, type: typeKey }],
+    ...cache,
+    queryKey: ["jobs", scope, "history", { status: statusKey, type: typeKey }],
     queryFn: ({ pageParam }) =>
-      listJobs({
+      list({
         status: status ? [status] : FINISHED,
         type,
         limit: 20,
@@ -85,10 +118,15 @@ export function useJobHistory({
   useEffect(() => {
     if (!badCursor) return;
     void queryClient.resetQueries({
-      queryKey: [...HISTORY_KEY, { status: statusKey, type: typeKey }],
+      queryKey: [
+        "jobs",
+        scope,
+        "history",
+        { status: statusKey, type: typeKey },
+      ],
       exact: true,
     });
-  }, [badCursor, statusKey, typeKey, queryClient]);
+  }, [badCursor, scope, statusKey, typeKey, queryClient]);
 
   return query;
 }

@@ -52,21 +52,35 @@ function Filter<T>({
   );
 }
 
-function JobRows({ jobs }: { jobs: JobListItem[] }) {
+function JobRows({
+  jobs,
+  showDetails,
+}: {
+  jobs: JobListItem[];
+  showDetails: boolean;
+}) {
   return (
     <ul className={styles.list}>
       {jobs.map((job) => (
-        <JobRow key={job.id} job={job} />
+        <JobRow key={job.id} job={job} showDetails={showDetails} />
       ))}
     </ul>
   );
 }
 
-export function HistoryScreen() {
+/** Running and finished jobs of this browser, or of everyone with `adminKey`. */
+function JobLists({
+  adminKey,
+  onDenied,
+}: {
+  adminKey?: string;
+  onDenied?: (error: ApiProblem) => void;
+}) {
+  const isAdmin = adminKey !== undefined;
   const [type, setType] = useState<JobType | undefined>();
   const [status, setStatus] = useState<HistoryStatus | undefined>();
-  const active = useActiveJobs(type);
-  const history = useJobHistory({ status, type });
+  const active = useActiveJobs({ type, adminKey });
+  const history = useJobHistory({ status, type, adminKey });
   const banner = useBanner();
   const blocked = banner.primaryBlockedUntil !== null;
 
@@ -80,9 +94,16 @@ export function HistoryScreen() {
     });
   });
   const { error } = history;
+  const denied = isAdmin
+    ? [error, active.error].find(
+        (e) => e?.code === "unauthorized" || e?.code === "not_found",
+      )
+    : undefined;
+  const deny = useEffectEvent((e: ApiProblem) => onDenied?.(e));
   useEffect(() => {
-    if (error && error.code !== "invalid_cursor") showError(error);
-  }, [error]);
+    if (denied) deny(denied);
+    else if (error && error.code !== "invalid_cursor") showError(error);
+  }, [error, denied]);
 
   // Pages can overlap when jobs end between two requests.
   const finished = [
@@ -99,16 +120,11 @@ export function HistoryScreen() {
     void history.refetch();
   };
 
+  // The key form takes over right after this render.
+  if (denied) return null;
+
   return (
-    <div className={styles.screen}>
-      <div>
-        <h1 className="h1">Your jobs</h1>
-        <p className={`lead ${styles.lead}`}>
-          Jobs started in this browser in the last 24 hours. Clearing site data
-          or using a private window starts a new list.
-        </p>
-      </div>
-      <GlobalBanner />
+    <>
       <div className="row">
         <Filter label="Type" options={TYPES} value={type} onChange={setType} />
         <span className="spacer" />
@@ -132,8 +148,13 @@ export function HistoryScreen() {
                 Live updates are delayed.
               </p>
             ) : null}
+            {active.data?.next_cursor ? (
+              <p className={`muted ${styles.note}`}>
+                Showing the 100 newest running jobs.
+              </p>
+            ) : null}
             {running.length ? (
-              <JobRows jobs={running} />
+              <JobRows jobs={running} showDetails={isAdmin} />
             ) : (
               <p className={`muted ${styles.note}`}>Nothing is running.</p>
             )}
@@ -155,7 +176,7 @@ export function HistoryScreen() {
         />
         {history.data ? (
           finished.length ? (
-            <JobRows jobs={finished} />
+            <JobRows jobs={finished} showDetails={isAdmin} />
           ) : (
             <p className={`muted ${styles.note}`}>
               {type || status
@@ -165,7 +186,7 @@ export function HistoryScreen() {
           )
         ) : history.isError ? (
           <p role="alert" className={styles.note}>
-            Can&apos;t load your jobs right now.
+            Can&apos;t load the job history right now.
           </p>
         ) : (
           <p className={`muted ${styles.note}`}>Loading…</p>
@@ -183,6 +204,139 @@ export function HistoryScreen() {
           </Button>
         ) : null}
       </Card>
+    </>
+  );
+}
+
+/** The key stays in memory: it is gone after a reload or on "Lock". */
+function AdminKeyForm({
+  message,
+  onSubmit,
+}: {
+  message: string | null;
+  onSubmit: (key: string) => void;
+}) {
+  const [value, setValue] = useState("");
+  const key = value.trim();
+  return (
+    <Card as="section" roomy aria-label="Unlock all jobs">
+      <form
+        className={styles.section}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (key) onSubmit(key);
+        }}
+      >
+        <label className={styles.heading} htmlFor="admin-key">
+          Admin key
+        </label>
+        {/* No name attribute, so the key can never end up in a form URL. */}
+        <input
+          id="admin-key"
+          className={styles.input}
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+        />
+        {message ? (
+          <p role="alert" className={styles.note}>
+            {message}
+          </p>
+        ) : null}
+        <p className={`small muted ${styles.note}`}>
+          The ADMIN_API_KEY of the server. It isn&apos;t saved, so you enter it
+          again after a reload.
+        </p>
+        <div>
+          <Button variant="primary" type="submit" disabled={!key}>
+            Show all jobs
+          </Button>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+const SCOPES: { value: "mine" | "all"; label: string }[] = [
+  { value: "mine", label: "This browser" },
+  { value: "all", label: "All jobs" },
+];
+
+export function HistoryScreen() {
+  const banner = useBanner();
+  const [scope, setScope] = useState<"mine" | "all">("mine");
+  const [adminKey, setAdminKey] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const all = scope === "all";
+
+  const lock = (reason: string | null) => {
+    setAdminKey(null);
+    setMessage(reason);
+  };
+
+  return (
+    <div className={styles.screen}>
+      <div>
+        <h1 className="h1">{all ? "All jobs" : "Your jobs"}</h1>
+        <p className={`lead ${styles.lead}`}>
+          {all
+            ? "Every job on the server in the last 24 hours, from all browsers."
+            : "Jobs started in this browser in the last 24 hours. Clearing site data or using a private window starts a new list."}
+        </p>
+      </div>
+      <div className="row">
+        <Filter
+          label="Show"
+          options={SCOPES}
+          value={scope}
+          onChange={(v) => {
+            banner.dismiss();
+            setScope(v);
+          }}
+        />
+        {all && adminKey ? (
+          <>
+            <span className="spacer" />
+            <Button
+              variant="secondary"
+              size="sm"
+              icon="lock"
+              onClick={() => {
+                banner.dismiss();
+                lock(null);
+              }}
+            >
+              Lock
+            </Button>
+          </>
+        ) : null}
+      </div>
+      <GlobalBanner />
+      {!all ? (
+        <JobLists key="mine" />
+      ) : adminKey ? (
+        <JobLists
+          key="all"
+          adminKey={adminKey}
+          onDenied={(e) =>
+            lock(
+              e.code === "unauthorized"
+                ? "The server didn't accept this key."
+                : "The admin list isn't available on this server. Check that ADMIN_API_KEY is set there.",
+            )
+          }
+        />
+      ) : (
+        <AdminKeyForm
+          message={message}
+          onSubmit={(key) => {
+            setMessage(null);
+            setAdminKey(key);
+          }}
+        />
+      )}
     </div>
   );
 }

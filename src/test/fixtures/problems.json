@@ -15,6 +15,14 @@
     "detail": "The cursor is not valid. Start again without it.",
     "request_id": "req_FZV5RTYzbTcJ2WNZXd5t0j"
   },
+  "unauthorized": {
+    "type": "https://flat2vector.app/errors/unauthorized",
+    "title": "Unauthorized",
+    "status": 401,
+    "code": "unauthorized",
+    "detail": "A valid admin API key is required.",
+    "request_id": "req_uVLbGBbfgBP260HTfbzd9M"
+  },
   "file_too_large": {
     "type": "https://flat2vector.app/errors/file_too_large",
     "title": "File too large",

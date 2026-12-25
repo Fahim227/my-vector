@@ -163,7 +163,7 @@ describe("HistoryScreen", () => {
     });
     renderWithProviders(<HistoryScreen />);
     expect(
-      await screen.findByText("Can't load your jobs right now."),
+      await screen.findByText("Can't load the job history right now."),
     ).toBeTruthy();
     fail = false;
     fireEvent.click(await screen.findByRole("button", { name: "Retry" }));
@@ -264,5 +264,104 @@ describe("HistoryScreen", () => {
       .map((q) => q.queryKey);
     expect(JSON.stringify(keys)).not.toContain(calls.clientId);
     expect(container.innerHTML).not.toContain(calls.clientId);
+  });
+
+  describe("all jobs", () => {
+    const KEY = "k".repeat(64);
+
+    function mockAdmin(reply: Reply) {
+      const seen: {
+        auth: string | null;
+        clientId: string | null;
+        url: string;
+      }[] = [];
+      server.use(
+        http.get(`${API}/v1/admin/jobs`, ({ request }) => {
+          seen.push({
+            auth: request.headers.get("authorization"),
+            clientId: request.headers.get("x-client-id"),
+            url: request.url,
+          });
+          return reply(new URL(request.url).searchParams) as never;
+        }),
+      );
+      return seen;
+    }
+
+    async function unlock() {
+      chip("Show", "All jobs");
+      fireEvent.change(screen.getByLabelText("Admin key"), {
+        target: { value: ` ${KEY} ` },
+      });
+      click("button", "Show all jobs");
+    }
+
+    it("asks for the key, sends it as a bearer token and shows raw errors", async () => {
+      const seen = mockAdmin((q) =>
+        page(q.getAll("status").includes("queued") ? [running] : items),
+      );
+      const { client, container } = renderWithProviders(<HistoryScreen />);
+      chip("Show", "All jobs");
+      expect(seen).toHaveLength(0);
+      await unlock();
+      expect(
+        await screen.findByText(
+          "vectorize_failed · at ink · internal trace detail",
+        ),
+      ).toBeTruthy();
+      expect(await screen.findByText("job_running")).toBeTruthy();
+      expect(seen).toHaveLength(2);
+      for (const r of seen) {
+        expect(r.auth).toBe(`Bearer ${KEY}`);
+        expect(r.clientId).toBeNull();
+        expect(r.url).not.toContain(KEY);
+      }
+      const keys = client
+        .getQueryCache()
+        .getAll()
+        .map((q) => q.queryKey);
+      expect(JSON.stringify(keys)).not.toContain(KEY);
+      expect(container.innerHTML).not.toContain(KEY);
+      expect(
+        JSON.stringify({ ...localStorage, ...sessionStorage }),
+      ).not.toContain(KEY);
+    });
+
+    it("forgets the key and the jobs on Lock", async () => {
+      mockAdmin(() => page(items));
+      const { client } = renderWithProviders(<HistoryScreen />);
+      await unlock();
+      await screen.findAllByText("3 sketches");
+      click("button", "Lock");
+      expect(screen.getByLabelText("Admin key")).toHaveProperty("value", "");
+      expect(screen.queryByText("3 sketches")).toBeNull();
+      await waitFor(() =>
+        expect(
+          client.getQueryCache().findAll({ queryKey: ["jobs", "all"] }),
+        ).toEqual([]),
+      );
+    });
+
+    it.each([
+      ["unauthorized", /didn't accept this key/],
+      ["not_found", /isn't available on this server/],
+    ] as const)("returns to the key form on %s", async (code, text) => {
+      mockAdmin(() => problemResponse(code));
+      renderWithProviders(<HistoryScreen />);
+      await unlock();
+      expect((await screen.findByRole("alert")).textContent).toMatch(text);
+      expect(screen.getByLabelText("Admin key")).toHaveProperty("value", "");
+    });
+
+    it("works with a correct key after a wrong one", async () => {
+      let ok = false;
+      mockAdmin(() => (ok ? page(items) : problemResponse("unauthorized")));
+      renderWithProviders(<HistoryScreen />);
+      await unlock();
+      await screen.findByRole("alert");
+      ok = true;
+      await unlock();
+      expect(await screen.findByText("job_canceled000000000000")).toBeTruthy();
+    });
   });
 });

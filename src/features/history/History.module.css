@@ -39,3 +39,16 @@
 .title {
   font-weight: 600;
 }
+.raw {
+  overflow-wrap: anywhere;
+}
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-dashed);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 16px/22px var(--font-sans);
+}

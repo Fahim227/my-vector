@@ -3,7 +3,7 @@ import { HistoryScreen } from "@/features/history";
 
 // Unlisted on purpose: do not link to this route or name it in a robots.txt.
 export const metadata: Metadata = {
-  title: "Your jobs",
+  title: "Jobs",
   robots: { index: false, follow: false },
 };
 

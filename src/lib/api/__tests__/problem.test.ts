@@ -60,6 +60,7 @@ describe("toApiProblem", () => {
 
   it.each([
     [400, "invalid_image"],
+    [401, "unauthorized"],
     [404, "not_found"],
     [409, "invalid_state"],
     [413, "file_too_large"],

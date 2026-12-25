@@ -138,21 +138,46 @@ export function createVectorJob(
   );
 }
 
+function listQuery(params: ListJobsParams) {
+  return {
+    status: params.status,
+    type: params.type,
+    created_after: params.createdAfter,
+    created_before: params.createdBefore,
+    limit: params.limit,
+    cursor: params.cursor,
+  };
+}
+
 /** Jobs started by this browser in the last 24 hours, newest first. */
 export async function listJobs(params: ListJobsParams = {}): Promise<JobList> {
   const id = newRequestId();
   const r = await call<JobList>(id, () =>
     client.GET("/v1/jobs", {
       params: {
-        query: {
-          status: params.status,
-          type: params.type,
-          created_after: params.createdAfter,
-          created_before: params.createdBefore,
-          limit: params.limit,
-          cursor: params.cursor,
-        },
+        query: listQuery(params),
         header: { "X-Client-Id": getClientId() },
+      },
+      headers: { "X-Request-Id": id },
+    }),
+  );
+  return r.data;
+}
+
+/**
+ * Every job on the server. `adminKey` is a server secret typed in by the
+ * operator: never store it, log it, or put it in a URL or a query key.
+ */
+export async function listAdminJobs(
+  adminKey: string,
+  params: ListJobsParams = {},
+): Promise<JobList> {
+  const id = newRequestId();
+  const r = await call<JobList>(id, () =>
+    client.GET("/v1/admin/jobs", {
+      params: {
+        query: listQuery(params),
+        header: { Authorization: `Bearer ${adminKey}` },
       },
       headers: { "X-Request-Id": id },
     }),

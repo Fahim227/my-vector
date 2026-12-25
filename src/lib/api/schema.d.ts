@@ -18,6 +18,9 @@ export interface paths {
   "/v1/jobs": {
     get: operations["list_jobs"];
   };
+  "/v1/admin/jobs": {
+    get: operations["list_admin_jobs"];
+  };
   "/v1/jobs/{job_id}": {
     get: operations["get_job"];
   };
@@ -251,6 +254,19 @@ export interface operations {
         cursor?: string;
       };
       header: { "X-Client-Id": string };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: JsonOk<components["schemas"]["JobList"]>;
+      default: ProblemResponse;
+    };
+  };
+  list_admin_jobs: {
+    parameters: {
+      query?: operations["list_jobs"]["parameters"]["query"];
+      header: { Authorization: string };
       path?: never;
       cookie?: never;
     };

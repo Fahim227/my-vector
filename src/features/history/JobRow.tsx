@@ -26,7 +26,14 @@ function jobTitle(job: JobListItem): string {
     : "Vector conversion";
 }
 
-export function JobRow({ job }: { job: JobListItem }) {
+/** `showDetails` adds the job id and the raw error, for the operator. */
+export function JobRow({
+  job,
+  showDetails,
+}: {
+  job: JobListItem;
+  showDetails?: boolean;
+}) {
   const title = jobTitle(job);
   const status = STATUS[job.status];
   const active = job.status === "queued" || job.status === "running";
@@ -49,6 +56,9 @@ export function JobRow({ job }: { job: JobListItem }) {
           })}
         </time>
       </div>
+      {showDetails ? (
+        <span className={`small muted ${styles.raw}`}>{job.id}</span>
+      ) : null}
       {active ? (
         <>
           <div className="row">
@@ -61,6 +71,17 @@ export function JobRow({ job }: { job: JobListItem }) {
       ) : null}
       {job.status === "failed" ? (
         <span>{jobErrorCopy(job.error?.code).message}</span>
+      ) : null}
+      {showDetails && job.error ? (
+        <span className={`small muted ${styles.raw}`}>
+          {[
+            job.error.code,
+            job.error.stage && `at ${job.error.stage}`,
+            job.error.detail,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
       ) : null}
       {succeeded && job.sketch_options !== null ? (
         <span>

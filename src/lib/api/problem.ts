@@ -1,6 +1,7 @@
 export type ProblemCode =
   | "invalid_image"
   | "invalid_cursor"
+  | "unauthorized"
   | "file_too_large"
   | "unsupported_media_type"
   | "validation_error"
@@ -17,6 +18,7 @@ export type ProblemCode =
 const KNOWN_CODES: readonly string[] = [
   "invalid_image",
   "invalid_cursor",
+  "unauthorized",
   "file_too_large",
   "unsupported_media_type",
   "validation_error",
@@ -32,6 +34,7 @@ const KNOWN_CODES: readonly string[] = [
 
 const CODE_BY_STATUS: Record<number, ProblemCode> = {
   400: "invalid_image",
+  401: "unauthorized",
   404: "not_found",
   409: "invalid_state",
   413: "file_too_large",
