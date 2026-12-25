@@ -9,6 +9,7 @@ import { JobRow } from "./JobRow";
 import {
   useActiveJobs,
   useJobHistory,
+  type AdminKey,
   type HistoryStatus,
 } from "./useJobHistory";
 import styles from "./History.module.css";
@@ -73,7 +74,7 @@ function JobLists({
   adminKey,
   onDenied,
 }: {
-  adminKey?: string;
+  adminKey?: AdminKey;
   onDenied?: (error: ApiProblem) => void;
 }) {
   const isAdmin = adminKey !== undefined;
@@ -96,7 +97,10 @@ function JobLists({
   const { error } = history;
   const denied = isAdmin
     ? [error, active.error].find(
-        (e) => e?.code === "unauthorized" || e?.code === "not_found",
+        (e) =>
+          e?.code === "unauthorized" ||
+          e?.code === "not_found" ||
+          e?.code === "admin_key_missing",
       )
     : undefined;
   const deny = useEffectEvent((e: ApiProblem) => onDenied?.(e));
@@ -267,12 +271,13 @@ const SCOPES: { value: "mine" | "all"; label: string }[] = [
 export function HistoryScreen() {
   const banner = useBanner();
   const [scope, setScope] = useState<"mine" | "all">("mine");
-  const [adminKey, setAdminKey] = useState<string | null>(null);
+  // null: try the key of the web server. undefined: ask for one.
+  const [adminKey, setAdminKey] = useState<AdminKey | undefined>(null);
   const [message, setMessage] = useState<string | null>(null);
   const all = scope === "all";
 
   const lock = (reason: string | null) => {
-    setAdminKey(null);
+    setAdminKey(undefined);
     setMessage(reason);
   };
 
@@ -294,6 +299,11 @@ export function HistoryScreen() {
           onChange={(v) => {
             banner.dismiss();
             setScope(v);
+            // Every tap checks the web server's key again, unless one was typed.
+            if (!adminKey) {
+              setMessage(null);
+              setAdminKey(null);
+            }
           }}
         />
         {all && adminKey ? (
@@ -316,15 +326,19 @@ export function HistoryScreen() {
       <GlobalBanner />
       {!all ? (
         <JobLists key="mine" />
-      ) : adminKey ? (
+      ) : adminKey !== undefined ? (
         <JobLists
-          key="all"
+          key={adminKey === null ? "all-server-key" : "all"}
           adminKey={adminKey}
           onDenied={(e) =>
             lock(
-              e.code === "unauthorized"
-                ? "The server didn't accept this key."
-                : "The admin list isn't available on this server. Check that ADMIN_API_KEY is set there.",
+              e.code === "admin_key_missing"
+                ? null
+                : e.code === "unauthorized"
+                  ? adminKey === null
+                    ? "The server didn't accept the ADMIN_API_KEY from .env."
+                    : "The server didn't accept this key."
+                  : "The admin list isn't available on this server. Check that ADMIN_API_KEY is set there.",
             )
           }
         />

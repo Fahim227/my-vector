@@ -2,6 +2,8 @@ export type ProblemCode =
   | "invalid_image"
   | "invalid_cursor"
   | "unauthorized"
+  /** Our own route: ADMIN_API_KEY is not set on the web server. */
+  | "admin_key_missing"
   | "file_too_large"
   | "unsupported_media_type"
   | "validation_error"
@@ -19,6 +21,7 @@ const KNOWN_CODES: readonly string[] = [
   "invalid_image",
   "invalid_cursor",
   "unauthorized",
+  "admin_key_missing",
   "file_too_large",
   "unsupported_media_type",
   "validation_error",

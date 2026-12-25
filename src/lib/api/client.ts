@@ -185,6 +185,33 @@ export async function listAdminJobs(
   return r.data;
 }
 
+/**
+ * Every job on the server, through the web server's own route next to the admin
+ * page, which adds the key from its environment. The path comes from the current
+ * URL so that the unlisted address is not in the JavaScript of other pages.
+ */
+export async function listAdminJobsWithServerKey(
+  params: ListJobsParams = {},
+): Promise<JobList> {
+  const id = newRequestId();
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(listQuery(params))) {
+    for (const v of [value ?? []].flat()) query.append(name, String(v));
+  }
+  const path = window.location.pathname.replace(/\/+$/, "");
+  const r = await call<JobList>(id, async () => {
+    const response = await fetch(
+      `${window.location.origin}${path}/jobs?${query}`,
+      { headers: { "X-Request-Id": id } },
+    );
+    const body: unknown = await response.json().catch(() => null);
+    return response.ok && body
+      ? { data: body as JobList, response }
+      : { error: body, response };
+  });
+  return r.data;
+}
+
 export async function getJob(jobId: string): Promise<Job> {
   const id = newRequestId();
   const r = await call<Job>(id, () =>

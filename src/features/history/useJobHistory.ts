@@ -8,7 +8,11 @@ import {
   type InfiniteData,
   type QueryKey,
 } from "@tanstack/react-query";
-import { listAdminJobs, listJobs } from "@/lib/api/client";
+import {
+  listAdminJobs,
+  listAdminJobsWithServerKey,
+  listJobs,
+} from "@/lib/api/client";
 import type { ApiProblem } from "@/lib/api/problem";
 import type {
   JobList,
@@ -23,17 +27,23 @@ const POLL_MS = 5000;
 const ACTIVE: JobStatus[] = ["queued", "running"];
 const FINISHED: HistoryStatus[] = ["succeeded", "failed", "canceled"];
 
+/** A typed key, or null to use the ADMIN_API_KEY of the web server. */
+export type AdminKey = string | null;
+
 /**
  * With an admin key the lists cover every job on the server, otherwise this
  * browser's. Query keys hold only the scope, never the key itself, and admin
  * results are dropped from the cache as soon as the list is closed.
  */
-function source(adminKey: string | undefined) {
+function source(adminKey: AdminKey | undefined) {
   return adminKey === undefined
     ? { scope: "mine", list: listJobs, cache: {} }
     : {
-        scope: "all",
-        list: (p: ListJobsParams) => listAdminJobs(adminKey, p),
+        scope: adminKey === null ? "all-server-key" : "all",
+        list: (p: ListJobsParams) =>
+          adminKey === null
+            ? listAdminJobsWithServerKey(p)
+            : listAdminJobs(adminKey, p),
         cache: { gcTime: 0 },
       };
 }
@@ -44,7 +54,7 @@ export function useActiveJobs({
   adminKey,
 }: {
   type?: JobType;
-  adminKey?: string;
+  adminKey?: AdminKey;
 }) {
   const queryClient = useQueryClient();
   const { scope, list, cache } = source(adminKey);
@@ -87,7 +97,7 @@ export function useJobHistory({
 }: {
   status?: HistoryStatus;
   type?: JobType;
-  adminKey?: string;
+  adminKey?: AdminKey;
 }) {
   const queryClient = useQueryClient();
   const { scope, list, cache } = source(adminKey);

@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HistoryScreen } from "@/features/history";
 import type { JobListItem } from "@/lib/api/types";
 import { API, fixtures, problemResponse } from "@/test/msw/handlers";
@@ -288,9 +288,63 @@ describe("HistoryScreen", () => {
       return seen;
     }
 
+    /** The web server's own route, which holds the key from .env. */
+    function mockServerKey(reply: Reply) {
+      const seen: Request[] = [];
+      server.use(
+        http.get(`${API}/jobs`, ({ request }) => {
+          seen.push(request);
+          return reply(new URL(request.url).searchParams) as never;
+        }),
+      );
+      return seen;
+    }
+    const noServerKey = () =>
+      HttpResponse.json(
+        { status: 404, code: "admin_key_missing" },
+        { status: 404 },
+      );
+    beforeEach(() => void mockServerKey(noServerKey));
+
+    it("opens without asking when the web server has a key", async () => {
+      const seen = mockServerKey(() => page(items));
+      const direct = mockAdmin(() => page([]));
+      renderWithProviders(<HistoryScreen />);
+      await screen.findByText("No finished jobs yet.");
+      expect(seen).toHaveLength(0);
+      chip("Show", "All jobs");
+      expect(await screen.findByText("job_canceled000000000000")).toBeTruthy();
+      expect(screen.queryByLabelText("Admin key")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Lock" })).toBeNull();
+      expect(seen).toHaveLength(2);
+      expect(seen.every((r) => !r.headers.has("authorization"))).toBe(true);
+      expect(direct).toHaveLength(0);
+    });
+
+    it("asks for a key when the one from .env is rejected", async () => {
+      mockServerKey(() => problemResponse("unauthorized"));
+      renderWithProviders(<HistoryScreen />);
+      chip("Show", "All jobs");
+      expect((await screen.findByRole("alert")).textContent).toMatch(
+        /ADMIN_API_KEY from .env/,
+      );
+      expect(screen.getByLabelText("Admin key")).toBeTruthy();
+    });
+
+    it("checks the web server again on the next tap", async () => {
+      renderWithProviders(<HistoryScreen />);
+      chip("Show", "All jobs");
+      await screen.findByLabelText("Admin key");
+      expect(screen.queryByRole("alert")).toBeNull();
+      mockServerKey(() => page(items));
+      chip("Show", "This browser");
+      chip("Show", "All jobs");
+      expect(await screen.findByText("job_canceled000000000000")).toBeTruthy();
+    });
+
     async function unlock() {
       chip("Show", "All jobs");
-      fireEvent.change(screen.getByLabelText("Admin key"), {
+      fireEvent.change(await screen.findByLabelText("Admin key"), {
         target: { value: ` ${KEY} ` },
       });
       click("button", "Show all jobs");
